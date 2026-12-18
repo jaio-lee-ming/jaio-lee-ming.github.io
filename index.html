@@ -1,0 +1,1157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Endless</title>
+<meta name="description" content="Developer, game modder and lifelong tinkerer.">
+<meta name="theme-color" content="#000000">
+<meta property="og:title" content="Endless">
+<meta property="og:description" content="Developer, game modder and lifelong tinkerer.">
+<meta property="og:url" content="https://jaioleeming.com/">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23000'/%3E%3Cpolyline points='7 22 14 15 7 8' fill='none' stroke='%23c084fc' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cline x1='16' y1='25' x2='25' y2='25' stroke='%23c084fc' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/jetbrains-mono@5/400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/jetbrains-mono@5/700.css">
+<script>document.documentElement.classList.add("js")</script>
+<style>
+    :root {
+        --purple-300: #e9d5ff;
+        --purple-400: #c084fc;
+        --purple-500: #a855f7;
+        --purple-600: #9333ea;
+        --gray-300: #f3f4f6;
+        --border: rgba(168, 85, 247, 0.5);
+        --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, "SF Mono", Consolas, "Liberation Mono", Menlo, monospace;
+    }
+
+    * {
+        box-sizing: border-box;
+    }
+
+    html {
+        background: #000;
+        scroll-behavior: smooth;
+    }
+
+    body {
+        margin: 0;
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+        background: #000;
+        color: #fff;
+        font-family: var(--mono);
+        font-size: 16px;
+        line-height: 1.5;
+        overflow-x: hidden;
+    }
+
+    ::selection {
+        background: #8b5cf6;
+        color: #000;
+    }
+
+    ::-webkit-scrollbar {
+        width: 8px;
+    }
+
+    ::-webkit-scrollbar-track {
+        background: #000;
+    }
+
+    ::-webkit-scrollbar-thumb {
+        background: #8b5cf6;
+        border-radius: 4px;
+    }
+
+    a,
+    button {
+        font: inherit;
+        color: inherit;
+    }
+
+    a:focus-visible,
+    button:focus-visible {
+        outline: 2px solid var(--purple-400);
+        outline-offset: 2px;
+        border-radius: 2px;
+    }
+
+    .sr-only {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        margin: -1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        white-space: nowrap;
+        border: 0;
+    }
+
+    .skip-link {
+        position: absolute;
+        top: -48px;
+        left: 16px;
+        z-index: 50;
+        padding: 8px 16px;
+        background: var(--purple-600);
+        color: #fff;
+        border-radius: 4px;
+        text-decoration: none;
+    }
+
+    .skip-link:focus {
+        top: 16px;
+    }
+
+    /* Header */
+
+    .site-header {
+        position: relative;
+        z-index: 20;
+        padding: 16px;
+        border-bottom: 1px solid var(--border);
+        background: rgba(0, 0, 0, 0.8);
+        backdrop-filter: blur(4px);
+    }
+
+    .site-header nav {
+        max-width: 896px;
+        margin: 0 auto;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+    }
+
+    .brand {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .site-header svg {
+        width: 24px;
+        height: 24px;
+        flex-shrink: 0;
+        color: var(--purple-400);
+    }
+
+    .nav-links {
+        display: none;
+        gap: 24px;
+    }
+
+    .nav-links a,
+    .mobile-nav a {
+        color: #fff;
+        text-decoration: none;
+        transition: color 0.15s;
+    }
+
+    .nav-links a:hover,
+    .mobile-nav a:hover {
+        color: var(--purple-400);
+    }
+
+    .menu-button {
+        display: inline-flex;
+        padding: 0;
+        background: none;
+        border: 0;
+        color: var(--purple-400);
+        cursor: pointer;
+    }
+
+    .menu-button:hover {
+        color: #fff;
+    }
+
+    .menu-button .icon-close,
+    .menu-button[aria-expanded="true"] .icon-menu {
+        display: none;
+    }
+
+    .menu-button[aria-expanded="true"] .icon-close {
+        display: block;
+    }
+
+    .mobile-nav {
+        position: absolute;
+        top: 100%;
+        left: 0;
+        right: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+        padding: 16px;
+        background: rgba(0, 0, 0, 0.95);
+        border-bottom: 1px solid var(--border);
+        backdrop-filter: blur(4px);
+    }
+
+    .mobile-nav[hidden] {
+        display: none;
+    }
+
+    /* Sections */
+
+    .panel {
+        margin-top: 48px;
+        padding: 24px;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        background: rgba(0, 0, 0, 0.5);
+        backdrop-filter: blur(4px);
+        scroll-margin-top: 16px;
+    }
+
+    .panel-head {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 16px;
+    }
+
+    .panel-head svg {
+        width: 20px;
+        height: 20px;
+        flex-shrink: 0;
+        color: var(--purple-400);
+    }
+
+    .panel-head h2 {
+        margin: 0;
+        font-size: 24px;
+        line-height: 32px;
+        font-weight: 700;
+    }
+
+    .panel-head .rule {
+        flex: 1;
+        border-bottom: 1px solid var(--border);
+    }
+
+    .tree {
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+        color: var(--gray-300);
+        line-height: 1.625;
+    }
+
+    .panel .row > span:last-child {
+        flex: 1;
+        min-width: 0;
+        overflow-wrap: anywhere;
+    }
+
+    .panel .mark {
+        margin-top: 2px;
+    }
+
+    .skills {
+        display: grid;
+        gap: 24px;
+    }
+
+    .skills.single {
+        grid-template-columns: minmax(0, 1fr) !important;
+    }
+
+    .skills h3 {
+        margin: 0 0 12px;
+        font-size: 18px;
+        font-weight: 700;
+        color: var(--purple-300);
+    }
+
+    .skills ul {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+        color: var(--gray-300);
+        line-height: 1.625;
+    }
+
+    .projects {
+        display: grid;
+        gap: 16px;
+    }
+
+    .project {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        padding: 16px;
+        border: 1px solid rgba(147, 51, 234, 0.7);
+        border-radius: 8px;
+        transition: background-color 0.15s, border-color 0.15s, box-shadow 0.15s;
+    }
+
+    .project:hover {
+        background: rgba(59, 7, 100, 0.2);
+        border-color: rgba(192, 132, 252, 0.7);
+        box-shadow: 0 10px 15px -3px rgba(168, 85, 247, 0.2), 0 4px 6px -4px rgba(168, 85, 247, 0.2);
+    }
+
+    .project-head {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 8px;
+    }
+
+    .project h3 {
+        margin: 0;
+        font-size: 18px;
+        line-height: 28px;
+        font-weight: 700;
+        transition: color 0.15s;
+    }
+
+    .project:hover h3 {
+        color: var(--purple-300);
+    }
+
+    .project-meta {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-shrink: 0;
+    }
+
+    .status {
+        padding: 4px 8px;
+        border-radius: 4px;
+        font-size: 12px;
+        line-height: 16px;
+    }
+
+    .status-done {
+        background: rgba(22, 163, 74, 0.2);
+        border: 1px solid rgba(22, 163, 74, 0.5);
+        color: #4ade80;
+    }
+
+    .status-active {
+        background: rgba(234, 88, 12, 0.2);
+        border: 1px solid rgba(234, 88, 12, 0.5);
+        color: #fb923c;
+    }
+
+    .project-meta a {
+        display: inline-flex;
+        color: var(--purple-300);
+        transition: color 0.15s;
+    }
+
+    .project-meta a:hover {
+        color: #fff;
+    }
+
+    .project-meta svg {
+        width: 16px;
+        height: 16px;
+    }
+
+    .project .row {
+        font-size: 14px;
+        line-height: 1.625;
+        color: var(--gray-300);
+    }
+
+    .tags {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+
+    .tags span {
+        padding: 4px 8px;
+        border: 1px solid rgba(147, 51, 234, 0.7);
+        border-radius: 4px;
+        font-size: 12px;
+        line-height: 16px;
+        color: var(--purple-300);
+    }
+
+    .contact {
+        display: grid;
+        gap: 8px 16px;
+    }
+
+    .contact-col {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+    }
+
+    .prompt {
+        font-size: 20px;
+        line-height: 28px;
+        font-weight: 700;
+    }
+
+    /* Hero */
+
+    main {
+        flex: 1;
+        width: 100%;
+        max-width: 896px;
+        margin: 0 auto;
+        padding: 16px;
+    }
+
+    .hero {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 32px;
+        align-items: center;
+        padding: 48px 0;
+    }
+
+    .hero-text {
+        display: flex;
+        flex-direction: column;
+        gap: 24px;
+        min-width: 0;
+        order: 2;
+    }
+
+    .whoami {
+        font-size: 14px;
+        color: var(--purple-300);
+    }
+
+    .name {
+        margin: 0;
+        font-size: 48px;
+        line-height: 1.2;
+        font-weight: 700;
+    }
+
+    .roles {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        margin-top: 8px;
+        font-size: 20px;
+        color: var(--purple-300);
+    }
+
+    .row {
+        display: flex;
+        gap: 8px;
+        align-items: flex-start;
+        min-width: 0;
+    }
+
+    .row > .mark {
+        flex-shrink: 0;
+        color: var(--purple-400);
+    }
+
+    .row > .decode {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .roles .row {
+        align-items: center;
+    }
+
+    .bullets {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        padding-left: 16px;
+        border-left: 2px solid var(--purple-600);
+        color: var(--gray-300);
+        line-height: 1.625;
+    }
+
+    .bullets .mark {
+        margin-top: 2px;
+    }
+
+    .links {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 24px;
+        padding-top: 24px;
+    }
+
+    .links a,
+    .links button {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 0;
+        background: none;
+        border: 0;
+        color: var(--purple-300);
+        text-decoration: none;
+        cursor: pointer;
+        transition: color 0.15s;
+    }
+
+    .links a:hover,
+    .links button:hover {
+        color: #fff;
+    }
+
+    .links svg {
+        width: 20px;
+        height: 20px;
+        flex-shrink: 0;
+        transition: transform 0.15s;
+    }
+
+    .links a:hover svg,
+    .links button:hover svg {
+        transform: scale(1.1);
+    }
+
+    /* ASCII banner box */
+
+    .ascii-box {
+        order: 1;
+        min-width: 0;
+        max-width: 100%;
+        overflow: hidden;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        background: rgba(0, 0, 0, 0.7);
+    }
+
+    .ascii-inner {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        padding: 24px;
+    }
+
+    .ascii {
+        width: 100%;
+        display: flex;
+        justify-content: center;
+        overflow: hidden;
+    }
+
+    .ascii-art {
+        flex: none;
+        margin: 0;
+        color: var(--purple-400);
+        white-space: pre;
+        line-height: 1;
+        letter-spacing: 0;
+        font-family: "SF Mono", Monaco, Inconsolata, "Roboto Mono", "Source Code Pro", monospace;
+        font-feature-settings: "liga" 0;
+        font-size: 7px;
+    }
+
+    .quote {
+        margin-top: 16px;
+        width: 100%;
+        padding: 0 16px;
+        font-size: 12px;
+        line-height: 1.625;
+        color: rgba(233, 213, 255, 0.7);
+    }
+
+    .quote .row {
+        justify-content: center;
+    }
+
+    .quote .decode {
+        flex: 0 1 auto;
+        text-align: center;
+    }
+
+    /* Footer */
+
+    .site-footer {
+        position: relative;
+        z-index: 20;
+        margin-top: 48px;
+        padding: 16px;
+        border-top: 1px solid var(--border);
+        background: rgba(0, 0, 0, 0.8);
+        text-align: center;
+        color: var(--purple-300);
+    }
+
+    .site-footer p {
+        margin: 0;
+    }
+
+    /* Decoding text effect */
+
+    .decode {
+        display: block;
+        overflow-wrap: anywhere;
+        word-break: break-word;
+        transition: opacity 0.3s;
+    }
+
+    .js .decode {
+        opacity: 0;
+    }
+
+    .js .decode.on {
+        opacity: 1;
+    }
+
+    .decode.glitch {
+        color: #f87171;
+        animation: pulse 0.2s;
+    }
+
+    .decode.glitch .w:not(.done) {
+        text-shadow: 2px 0 #ff0000, -2px 0 #00ffff;
+    }
+
+    @keyframes pulse {
+        50% {
+            opacity: 0.5;
+        }
+    }
+
+    /* Fade-up for each block */
+
+    .js .reveal,
+    .js .later {
+        opacity: 0;
+        transform: translateY(16px);
+        transition: opacity 0.7s ease-out, transform 0.7s ease-out;
+    }
+
+    .js .reveal.on,
+    .js .later.on {
+        opacity: 1;
+        transform: none;
+    }
+
+    @media (min-width: 640px) {
+        .name {
+            font-size: 36px;
+        }
+
+        .skills,
+        .projects {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .skills {
+            gap: 32px;
+        }
+
+        .projects {
+            gap: 24px;
+        }
+
+        .contact {
+            grid-template-columns: 2fr 3fr;
+        }
+
+        .skills.single ul {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 8px 32px;
+        }
+
+        .ascii-inner {
+            padding: 24px;
+        }
+    }
+
+    @media (min-width: 768px) {
+        .nav-links {
+            display: flex;
+        }
+
+        .menu-button,
+        .mobile-nav {
+            display: none !important;
+        }
+    }
+
+    @media (min-width: 1024px) {
+        .hero {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .hero-text {
+            order: 1;
+        }
+
+        .ascii-box {
+            order: 2;
+        }
+
+        .name {
+            font-size: 48px;
+        }
+    }
+
+    @media (max-width: 639px) {
+        body {
+            font-size: 14px;
+        }
+
+        .prompt {
+            font-size: 18px;
+        }
+
+        .name {
+            font-size: 30px;
+        }
+
+        .roles {
+            font-size: 18px;
+        }
+
+        .hero {
+            padding: 32px 0;
+            gap: 24px;
+        }
+
+        .hero-text {
+            gap: 16px;
+        }
+
+        .ascii-inner {
+            padding: 12px;
+        }
+
+        .links {
+            gap: 16px;
+            padding-top: 16px;
+        }
+
+        .panel {
+            margin-top: 32px;
+            padding: 16px;
+        }
+
+        .panel-head h2 {
+            font-size: 20px;
+            line-height: 28px;
+        }
+
+        .project h3,
+        .skills h3 {
+            font-size: 16px;
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        html {
+            scroll-behavior: auto;
+        }
+
+        .js .decode,
+        .js .reveal,
+        .js .later {
+            opacity: 1;
+            transform: none;
+            transition: none;
+        }
+    }
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to main content</a>
+
+<header class="site-header">
+    <nav>
+        <div class="brand">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 17 10 11 4 5"/><line x1="12" x2="20" y1="19" y2="19"/></svg>
+            <span class="decode prompt" data-delay="0">jaioleeming@dev:~</span>
+        </div>
+
+        <div class="nav-links">
+            <a href="#about"><span class="decode" data-delay="200">about</span></a>
+            <a href="#skills"><span class="decode" data-delay="400">skills</span></a>
+            <a href="#projects"><span class="decode" data-delay="600">projects</span></a>
+            <a href="#contact"><span class="decode" data-delay="800">contact</span></a>
+        </div>
+
+        <button type="button" class="menu-button" id="menu-button" aria-label="Open navigation menu" aria-expanded="false" aria-controls="mobile-nav">
+            <svg class="icon-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="18" y2="18"/></svg>
+            <svg class="icon-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+    </nav>
+
+    <div class="mobile-nav" id="mobile-nav" hidden>
+        <a href="#about">about</a>
+        <a href="#skills">skills</a>
+        <a href="#projects">projects</a>
+        <a href="#contact">contact</a>
+    </div>
+</header>
+
+<main id="main">
+    <section class="hero">
+        <div class="hero-text">
+            <div class="reveal" data-delay="0">
+                <span data-hero class="decode whoami" data-delay="100">╭─ whoami</span>
+            </div>
+
+            <div class="reveal" data-delay="0">
+                <h1 class="name"><span data-hero class="decode" data-delay="300">Endless</span></h1>
+                <div class="roles">
+                    <div class="row reveal" data-delay="800">
+                        <span class="mark" aria-hidden="true">◈</span>
+                        <span data-hero class="decode" data-delay="800">Security Consultant</span>
+                    </div>
+                    <div class="row reveal" data-delay="1000">
+                        <span class="mark" aria-hidden="true">◈</span>
+                        <span data-hero class="decode" data-delay="1000">Developer</span>
+                    </div>
+                    <div class="row reveal" data-delay="1200">
+                        <span class="mark" aria-hidden="true">◈</span>
+                        <span data-hero class="decode" data-delay="1200">Reverse Engineer</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bullets reveal" data-delay="1400">
+                <div class="row">
+                    <span class="mark" aria-hidden="true">▸</span>
+                    <span data-hero class="decode" data-delay="1400">Studying Cybersecurity and Network Engineering</span>
+                </div>
+                <div class="row">
+                    <span class="mark" aria-hidden="true">▸</span>
+                    <span class="decode" data-delay="1600">Technical Security Consultant & Independent Security Researcher</span>
+                </div>
+                <div class="row">
+                    <span class="mark" aria-hidden="true">▸</span>
+                    <span class="decode" data-delay="1800">Always picking up new tools, languages and side projects</span>
+                </div>
+            </div>
+
+            <div class="links reveal" data-delay="2000">
+                <a href="https://github.com/jaio-lee-ming" target="_blank" rel="noopener noreferrer" aria-label="GitHub profile (opens in new tab)">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/><path d="M9 18c-4.51 2-5-2-7-2"/></svg>
+                    <span class="decode" data-delay="2000">github</span>
+                </a>
+                <button type="button" id="discord" data-handle="jaio_lee_ming" aria-label="Copy Discord username jaio_lee_ming">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg>
+                    <span class="decode" data-delay="2200">discord</span>
+                </button>
+                <a href="mailto:endless@jaioleeming.com" aria-label="Email endless@jaioleeming.com">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+                    <span class="decode" data-delay="2400">email</span>
+                </a>
+            </div>
+        </div>
+
+        <div class="ascii-box reveal" data-delay="500">
+            <div class="ascii-inner">
+                <div class="ascii"><pre class="ascii-art" aria-label="jaioleeming">     ██╗ █████╗ ██╗ ██████╗ ██╗     ███████╗███████╗███╗   ███╗██╗███╗   ██╗ ██████╗
+     ██║██╔══██╗██║██╔═══██╗██║     ██╔════╝██╔════╝████╗ ████║██║████╗  ██║██╔════╝
+     ██║███████║██║██║   ██║██║     █████╗  █████╗  ██╔████╔██║██║██╔██╗ ██║██║  ███╗
+██   ██║██╔══██║██║██║   ██║██║     ██╔══╝  ██╔══╝  ██║╚██╔╝██║██║██║╚██╗██║██║   ██║
+╚█████╔╝██║  ██║██║╚██████╔╝███████╗███████╗███████╗██║ ╚═╝ ██║██║██║ ╚████║╚██████╔╝
+ ╚════╝ ╚═╝  ╚═╝╚═╝ ╚═════╝ ╚══════╝╚══════╝╚══════╝╚═╝     ╚═╝╚═╝╚═╝  ╚═══╝ ╚═════╝ </pre></div>
+                <div class="quote">
+                    <div class="row">
+                        <span class="mark" aria-hidden="true">▸</span>
+                        <span class="decode" data-delay="1400">"The good news about computers is that they do what you tell them to do. The bad news is that they do what you tell them to do." - Ted Nelson</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="about" class="panel later" data-delay="200">
+        <div class="panel-head">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/></svg>
+            <h2>about.md</h2>
+            <div class="rule"></div>
+        </div>
+        <div class="tree">
+            <div class="row">
+                <span class="mark" aria-hidden="true">┌─</span>
+                <span>I am currently a student studying Cybersecurity and Network Engineering. I have previous professional experience as a Security Consultant Engineer and will be starting as a Technical Solutions Engineer next summer.</span>
+            </div>
+            <div class="row">
+                <span class="mark" aria-hidden="true">├─</span>
+                <span>In my free time I enjoy competing in CTF challenges, doing independent security research, as well as some development work. Recently I've focused my time on developing GMod addons with GLua.</span>
+            </div>
+            <div class="row">
+                <span class="mark" aria-hidden="true">└─</span>
+                <span>This is not my full, exhaustive portfolio. This site is only to demonstrate my recent GLua projects, not any of my independent or professional security work. Not open to security inquiries.</span>
+            </div>
+        </div>
+    </section>
+
+    <section id="skills" class="panel later" data-delay="400">
+        <div class="panel-head">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+            <h2>skills.json</h2>
+            <div class="rule"></div>
+        </div>
+        <div class="skills single">
+            <div>
+                <h3>◆ Current Arsenal</h3>
+                <ul>
+                    <li class="row"><span class="mark" aria-hidden="true">▸</span><span>Python, Go, Java, C, Bash, SQL</span></li>
+                    <li class="row"><span class="mark" aria-hidden="true">▸</span><span>Lua / GLua for Garry's Mod</span></li>
+                    <li class="row"><span class="mark" aria-hidden="true">▸</span><span>MySQL &amp; PostgreSQL</span></li>
+                    <li class="row"><span class="mark" aria-hidden="true">▸</span><span>Git &amp; GitHub workflows</span></li>
+                    <li class="row"><span class="mark" aria-hidden="true">▸</span><span>x86 Assembly &amp; Reverse Engineering</span></li>
+                    <li class="row"><span class="mark" aria-hidden="true">▸</span><span>Linux Environments (Ubuntu, Proxmox)</span></li>
+                    <li class="row"><span class="mark" aria-hidden="true">▸</span><span>Network Engineering</span></li>
+                    <li class="row"><span class="mark" aria-hidden="true">▸</span><span>Enterprise Security</span></li>
+                </ul>
+            </div>
+        </div>
+    </section>
+
+    <section id="projects" class="panel later" data-delay="600">
+        <div class="panel-head">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></svg>
+            <h2>projects/</h2>
+            <div class="rule"></div>
+        </div>
+        <div class="projects">
+            <article class="project">
+                <div class="project-head">
+                    <h3>SCP-427</h3>
+                    <div class="project-meta">
+                        <span class="status status-active">Active</span>
+                        <a href="https://github.com/jaio-lee-ming/scp-427" target="_blank" rel="noopener noreferrer" aria-label="View SCP-427 on GitHub (opens in new tab)">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg>
+                        </a>
+                    </div>
+                </div>
+                <div class="row"><span class="mark" aria-hidden="true">▸</span><span>A locket that heals everyone in its light, until too much exposure turns you into a flesh beast</span></div>
+                <div class="tags"><span>GLua</span><span>SWEP</span><span>MySQL</span></div>
+            </article>
+        </div>
+    </section>
+
+    <section id="contact" class="panel later" data-delay="800">
+        <div class="panel-head">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+            <h2>contact.txt</h2>
+            <div class="rule"></div>
+        </div>
+        <div class="tree">
+            <div class="row">
+                <span class="mark" aria-hidden="true">▸</span>
+                <span>Want to reach me?</span>
+            </div>
+            <div class="contact">
+                <div class="contact-col">
+                    <div class="row"><span class="mark" aria-hidden="true">◈</span><span>email: endless@jaioleeming.com</span></div>
+                </div>
+                <div class="contact-col">
+                    <div class="row"><span class="mark" aria-hidden="true">◈</span><span>discord: jaio_lee_ming</span></div>
+                </div>
+            </div>
+        </div>
+    </section>
+</main>
+
+<footer class="site-footer">
+    <p><span class="decode" data-delay="2600">◈ © 2026 Endless. All rights reserved.</span></p>
+</footer>
+
+<script>
+(function () {
+    var CHARS = "!@#$%^&*()_+-=[]{}|;:,.<>?~`" +
+        "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789" +
+        "█▓▒░▄▀■□▪▫";
+    var DURATION = 1500;
+    var GLITCH_CHANCE = 0.02;
+    var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    function randomChar() {
+        return CHARS[Math.floor(Math.random() * CHARS.length)];
+    }
+
+    function scramble(word) {
+        return word.replace(/\S/g, randomChar);
+    }
+
+    // The sections below the hero fade in once the hero's main lines finish decoding
+    var heroLines = document.querySelectorAll("[data-hero]").length;
+    var heroDone = 0;
+
+    function revealLater() {
+        document.querySelectorAll(".later").forEach(function (el) {
+            setTimeout(function () {
+                el.classList.add("on");
+            }, Number(el.dataset.delay) || 0);
+        });
+    }
+
+    function onDecoded(el) {
+        if (!el.hasAttribute("data-hero")) {
+            return;
+        }
+        heroDone++;
+        if (heroDone === heroLines) {
+            setTimeout(revealLater, 500);
+        }
+    }
+
+    // Scrambles a piece of text, then resolves it word by word
+    function decode(el) {
+        var text = el.textContent;
+        var delay = Number(el.dataset.delay) || 0;
+
+        var srText = document.createElement("span");
+        srText.className = "sr-only";
+        srText.textContent = text;
+        el.parentNode.insertBefore(srText, el);
+        el.setAttribute("aria-hidden", "true");
+
+        if (reduceMotion) {
+            el.classList.add("on");
+            onDecoded(el);
+            return;
+        }
+
+        var words = text.split(/(\s+)/);
+        el.textContent = "";
+        var wordEls = words.map(function (word) {
+            var span = document.createElement("span");
+            span.className = "w";
+            span.textContent = scramble(word);
+            el.appendChild(span);
+            return span;
+        });
+
+        setTimeout(function () {
+            el.classList.add("on");
+
+            var resolveTimes = words.map(function (_, i) {
+                return (i / words.length) * DURATION * 0.8 + Math.random() * DURATION * 0.4;
+            });
+            var start = performance.now();
+            var frame = 0;
+
+            function tick(now) {
+                var elapsed = now - start;
+
+                if (elapsed >= DURATION) {
+                    wordEls.forEach(function (span, i) {
+                        span.textContent = words[i];
+                        span.classList.add("done");
+                    });
+                    el.classList.remove("glitch");
+                    setTimeout(function () {
+                        onDecoded(el);
+                    }, 100);
+                    return;
+                }
+
+                frame++;
+
+                if (Math.random() < GLITCH_CHANCE) {
+                    el.classList.add("glitch");
+                    setTimeout(function () {
+                        el.classList.remove("glitch");
+                    }, 100);
+                }
+
+                wordEls.forEach(function (span, i) {
+                    if (elapsed >= resolveTimes[i]) {
+                        if (!span.classList.contains("done")) {
+                            span.textContent = words[i];
+                            span.classList.add("done");
+                        }
+                    } else if (frame % 2 === 0) {
+                        span.textContent = scramble(words[i]);
+                    }
+                });
+
+                requestAnimationFrame(tick);
+            }
+
+            requestAnimationFrame(tick);
+        }, delay);
+    }
+
+    // Fades each block up after its delay
+    document.querySelectorAll(".reveal").forEach(function (el) {
+        var delay = Number(el.dataset.delay) || 0;
+        setTimeout(function () {
+            el.classList.add("on");
+        }, delay);
+    });
+
+    document.querySelectorAll(".decode").forEach(decode);
+
+    // Shrinks the ASCII banner until it fits its box
+    var asciiBox = document.querySelector(".ascii");
+    var asciiArt = document.querySelector(".ascii-art");
+
+    function fitAscii() {
+        var available = asciiBox.clientWidth;
+        asciiArt.style.fontSize = "10px";
+        var needed = asciiArt.getBoundingClientRect().width;
+        var size = Math.min(10, 10 * (available / needed) * 0.98);
+        asciiArt.style.fontSize = Math.max(3, size) + "px";
+    }
+
+    fitAscii();
+    window.addEventListener("resize", fitAscii);
+    if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(fitAscii);
+    }
+
+    // Mobile menu
+    var menuButton = document.getElementById("menu-button");
+    var mobileNav = document.getElementById("mobile-nav");
+
+    function setMenu(open) {
+        menuButton.setAttribute("aria-expanded", String(open));
+        menuButton.setAttribute("aria-label", open ? "Close navigation menu" : "Open navigation menu");
+        mobileNav.hidden = !open;
+    }
+
+    menuButton.addEventListener("click", function () {
+        setMenu(menuButton.getAttribute("aria-expanded") !== "true");
+    });
+
+    mobileNav.querySelectorAll("a").forEach(function (link) {
+        link.addEventListener("click", function () {
+            setMenu(false);
+        });
+    });
+
+    var discord = document.getElementById("discord");
+    var discordLabel = discord.querySelector(".decode");
+
+    discord.addEventListener("click", function () {
+        var handle = discord.dataset.handle;
+        var done = function () {
+            discordLabel.textContent = "copied!";
+            setTimeout(function () {
+                discordLabel.textContent = "discord";
+            }, 1500);
+        };
+
+        if (navigator.clipboard) {
+            navigator.clipboard.writeText(handle).then(done, function () {
+                window.prompt("Discord username:", handle);
+            });
+            return;
+        }
+
+        window.prompt("Discord username:", handle);
+    });
+})();
+</script>
+</body>
+</html>
